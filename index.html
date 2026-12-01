@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Direction">
+  <title>Direction Trainer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen active">
+    <header class="topbar">
+      <h1>✈ Direction Trainer</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-nav="stats" aria-label="Statistiche">📊</button>
+        <button class="icon-btn" data-nav="settings" aria-label="Impostazioni">⚙️</button>
+      </div>
+    </header>
+
+    <h2 class="label">Esercizio</h2>
+    <div class="mode-cards" id="mode-select">
+      <button class="mode-card" data-value="runway">
+        <span class="mode-icon">🛬</span>
+        <span class="mode-title">Piste</span>
+        <span class="mode-desc">09L → 27R</span>
+      </button>
+      <button class="mode-card" data-value="heading">
+        <span class="mode-icon">🧭</span>
+        <span class="mode-title">Prue</span>
+        <span class="mode-desc">045 ↻90 → 135</span>
+      </button>
+    </div>
+
+    <h2 class="label">Difficoltà</h2>
+    <div class="segmented" id="diff-select">
+      <button data-value="easy">Facile<small>3 opzioni</small></button>
+      <button data-value="medium">Medio<small>5 opzioni</small></button>
+      <button data-value="hard">Difficile<small>tastierino</small></button>
+    </div>
+
+    <h2 class="label">Modalità</h2>
+    <div class="segmented" id="timer-select">
+      <button data-value="none">Libero<small id="timer-none-desc"></small></button>
+      <button data-value="perQuestion">A tempo<small id="timer-pq-desc"></small></button>
+      <button data-value="blitz">Blitz<small id="timer-blitz-desc"></small></button>
+    </div>
+
+    <div class="best-box" id="best-box"></div>
+    <button class="primary-btn" id="start-btn">VIA ▶</button>
+  </section>
+
+  <!-- ============ GIOCO ============ -->
+  <section id="screen-game" class="screen">
+    <header class="game-top">
+      <button class="icon-btn" id="quit-btn" aria-label="Esci">✕</button>
+      <div class="hud">
+        <div><span class="hud-label">Punti</span><span id="hud-score">0</span></div>
+        <div><span class="hud-label">Serie</span><span id="hud-streak">0</span></div>
+        <div><span class="hud-label" id="hud-progress-label">Domanda</span><span id="hud-progress">1</span></div>
+      </div>
+    </header>
+    <div class="timebar"><div id="timebar-fill"></div></div>
+
+    <div class="question" id="question">
+      <div class="q-label" id="q-label"></div>
+      <div class="q-value" id="q-value"></div>
+      <div class="q-op" id="q-op"></div>
+      <div class="q-hint" id="q-hint"></div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="keypad-wrap" id="keypad-wrap">
+      <div class="keypad-display" id="keypad-display"></div>
+      <div class="keypad" id="keypad"></div>
+    </div>
+  </section>
+
+  <!-- ============ RISULTATI ============ -->
+  <section id="screen-results" class="screen">
+    <header class="topbar"><h1>Risultato</h1></header>
+    <div class="result-card">
+      <div class="result-sub" id="res-sub"></div>
+      <div class="result-score" id="res-score"></div>
+      <div class="result-unit">punti</div>
+      <div class="record-badge" id="res-record" hidden>🏆 NUOVO RECORD!</div>
+    </div>
+    <div class="stat-grid" id="res-grid"></div>
+    <div id="res-errors"></div>
+    <div class="btn-row">
+      <button class="secondary-btn" data-nav="home">Menu</button>
+      <button class="primary-btn" id="retry-btn">Riprova ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ STATISTICHE ============ -->
+  <section id="screen-stats" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="home" aria-label="Indietro">←</button>
+      <h1>Statistiche</h1>
+      <span class="spacer"></span>
+    </header>
+    <div id="stats-content"></div>
+  </section>
+
+  <!-- ============ IMPOSTAZIONI ============ -->
+  <section id="screen-settings" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="home" aria-label="Indietro">←</button>
+      <h1>Impostazioni</h1>
+      <span class="spacer"></span>
+    </header>
+
+    <div class="settings">
+      <h2 class="label">Sessione</h2>
+      <label class="row">Domande (Libero / A tempo)
+        <select data-setting="sessionLength" data-type="number">
+          <option>10</option><option>20</option><option>30</option><option>50</option><option>100</option>
+        </select>
+      </label>
+      <label class="row">Secondi per domanda
+        <select data-setting="questionTime" data-type="number">
+          <option>2</option><option>3</option><option>4</option><option>5</option><option>8</option><option>10</option><option>15</option>
+        </select>
+      </label>
+      <label class="row">Durata Blitz (s)
+        <select data-setting="blitzTime" data-type="number">
+          <option>30</option><option>60</option><option>90</option><option>120</option><option>180</option>
+        </select>
+      </label>
+      <label class="row">Pausa dopo la risposta
+        <select data-setting="feedbackDelay" data-type="number">
+          <option value="250">Veloce</option><option value="600">Normale</option><option value="1200">Lenta</option>
+        </select>
+      </label>
+
+      <h2 class="label">Piste</h2>
+      <label class="row">Usa suffissi L / C / R
+        <input type="checkbox" data-setting="runwaySuffix">
+      </label>
+
+      <h2 class="label">Prue</h2>
+      <label class="row">Passo delle prue
+        <select data-setting="headingStep" data-type="number">
+          <option value="10">10° (030, 040…)</option>
+          <option value="5">5° (035, 040…)</option>
+          <option value="1">1° (qualsiasi)</option>
+        </select>
+      </label>
+      <label class="row">↻ 90° destra <input type="checkbox" data-setting="ops.right90"></label>
+      <label class="row">↺ 90° sinistra <input type="checkbox" data-setting="ops.left90"></label>
+      <label class="row">⇅ 180° inversione <input type="checkbox" data-setting="ops.r180"></label>
+      <label class="row">↻ 270° destra <input type="checkbox" data-setting="ops.right270"></label>
+      <label class="row">↺ 270° sinistra <input type="checkbox" data-setting="ops.left270"></label>
+
+      <h2 class="label">Feedback</h2>
+      <label class="row">Suoni <input type="checkbox" data-setting="sound"></label>
+      <label class="row">Vibrazione (mobile) <input type="checkbox" data-setting="vibrate"></label>
+
+      <h2 class="label">Dati</h2>
+      <button class="danger-btn" id="reset-btn">Cancella punteggi e statistiche</button>
+    </div>
+  </section>
+
+</main>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
