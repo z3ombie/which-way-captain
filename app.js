@@ -2,7 +2,7 @@
 
 /* ================= Costanti ================= */
 
-const STORAGE_KEY = 'directionTrainer.v1';
+const STORAGE_KEY = 'headingTrainer.v1';
 
 const OPS = {
   right90:  { delta:   90, label: '90° DESTRA',      short: '↻90',  arrow: '↻' },

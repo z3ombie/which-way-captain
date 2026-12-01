@@ -1,6 +1,6 @@
 {
-  "name": "Direction Trainer",
-  "short_name": "Direction",
+  "name": "Heading Trainer",
+  "short_name": "Heading",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
